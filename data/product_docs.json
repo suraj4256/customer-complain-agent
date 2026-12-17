@@ -14,6 +14,20 @@
     "source_id": "DOC-CHECKOUT-01"
   },
   {
+    "id": "DOC-CHECKOUT-00",
+    "title": "Checkout troubleshooting (legacy)",
+    "chunk_text": "For checkout HTTP 500 errors, ask the shopper to retry payment immediately. Duplicate charges are reversed automatically, so there is no need to check payment intent or capture status first.",
+    "document_type": "product_documentation",
+    "product": "Northstar Checkout",
+    "version": "3.8.x",
+    "region": "global",
+    "environment": "all",
+    "feature_flag": "all",
+    "status": "superseded",
+    "published_at": "2026-06-01",
+    "source_id": "DOC-CHECKOUT-00"
+  },
+  {
     "id": "DOC-TAX-01",
     "title": "Tax calculation inputs and exemption rules",
     "chunk_text": "Northstar Tax calculates tax using ship-to country, province or state, postal code, product tax category, nexus configuration, and account exemption status. A merchant's manual estimate is not sufficient to establish a defect. For tax investigations, request order ID, destination postal code, item categories, exemption certificate status, and tax breakdown. Expired or inactive exemption certificates do not suppress tax.",

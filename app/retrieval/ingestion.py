@@ -39,6 +39,9 @@ def load_json_file(filename: str) -> list[dict[str, Any]]:
 
 
 def validate_record(record: dict[str, Any]) -> None:
+    if not isinstance(record, dict):
+        raise ValueError("Record is not a JSON object")
+
     missing_fields = REQUIRED_FIELDS - record.keys()
     if missing_fields:
         raise ValueError(f"Record is missing fields: {missing_fields}")
@@ -72,9 +75,19 @@ def normalize_record(record: dict[str, Any]) -> dict[str, Any]:
 
 def prepare_documents() -> list[dict[str, Any]]:
     documents = []
+    skipped = 0
+
     for filename in EVIDENCE_FILES:
         for record in load_json_file(filename):
-            documents.append(normalize_record(record))
+            # One bad record shouldn't block loading everything else.
+            try:
+                documents.append(normalize_record(record))
+            except (ValueError, TypeError, AttributeError) as exc:
+                skipped += 1
+                logger.warning("Skipping malformed record in %s: %s", filename, exc)
+
+    if skipped:
+        logger.warning("Skipped %s malformed record(s)", skipped)
 
     # Upsert replaces documents with the same _id, so a duplicate would
     # silently overwrite another record.

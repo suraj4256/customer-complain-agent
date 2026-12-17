@@ -1,33 +1,103 @@
-flowchart TD
-    UI[Streamlit frontend<br/>frontend/streamlit_app.py] -->|POST /investigate| API[FastAPI<br/>app/main.py]
-    API --> SVC[Diagnosis service<br/>app/services/diagnosis.py]
-    SVC --> GRAPH
+﻿flowchart TD
+    USER([Support agent]) --> UI
 
-    subgraph GRAPH[LangGraph agent - app/agents]
-        P{Planner<br/>rule checks + LLM}
-        T[Execute tool]
-        D[Diagnosis<br/>LLM + citation check]
-        F[Finish without diagnosis<br/>clarify / escalate / abstain]
-
-        P -->|tool action| T
-        T -->|result or error in trace| P
-        P -->|diagnose| D
-        P -->|ask_clarification, escalate, abstain| F
+    subgraph CLIENT["UI"]
+        UI["Streamlit app<br/>frontend/streamlit_app.py<br/>complaint + optional metadata,<br/>clarification answers, outage toggle"]
     end
 
-    T --> CL[Customer lookup<br/>data/customers.json]
-    T --> TS[Ticket search]
-    T --> DS[Defect search]
-    T --> DOC[Docs and release notes search]
+    UI -->|"POST /investigate (JSON)"| API
 
-    TS --> VS[Vector store<br/>app/retrieval/vector_store.py]
+    subgraph BACKEND["API layer"]
+        API["FastAPI app/main.py<br/>Pydantic validation<br/>schemas/request.py, response.py"]
+        SVC["Diagnosis service<br/>services/diagnosis.py"]
+        API --> SVC
+    end
+
+    SVC -->|"investigate()"| ANALYZE
+
+    subgraph AGENT["LangGraph agent - app/agents"]
+        STATE[("InvestigationState<br/>complaint, metadata, answers,<br/>analysis, customer_context,<br/>tickets / defects / documents,<br/>executed_tools, limits, trace,<br/>token counters, diagnosis")]
+        ANALYZE["analyze_complaint<br/>facts tagged stated / provided /<br/>inferred / unknown, search query"]
+        PLAN{"planner<br/>fixed guards first, then LLM:<br/>limits, no account, lookup or<br/>search failure, round-2 rules"}
+        EXEC["execute_tool<br/>runs one tool, records<br/>source IDs, filtered items,<br/>timing or error"]
+        DIAG["diagnosis<br/>LLM, citation check,<br/>rule-capped confidence,<br/>escalation guard"]
+        FINISH["finish<br/>clarify / escalate /<br/>insufficient evidence"]
+
+        ANALYZE --> PLAN
+        PLAN -->|"tool action"| EXEC
+        EXEC -->|"result or error"| PLAN
+        PLAN -->|"diagnose"| DIAG
+        PLAN -->|"ask / escalate / abstain"| FINISH
+        ANALYZE -.-> STATE
+        PLAN -.-> STATE
+        EXEC -.-> STATE
+        DIAG -.-> STATE
+    end
+
+    subgraph TOOLS["Tools - app/tools"]
+        CL["customer_lookup"]
+        TS["search_tickets"]
+        DS["search_defects"]
+        DOC["search_documents<br/>docs + release notes"]
+    end
+
+    EXEC --> CL
+    EXEC --> TS
+    EXEC --> DS
+    EXEC --> DOC
+
+    subgraph RETRIEVAL["Retrieval - app/retrieval"]
+        VS["vector_store.py<br/>semantic search,<br/>document_type filter"]
+        FILT["filters.py<br/>applicability: region, environment,<br/>version, feature flag<br/>precedence: status, fixed_in, newest first"]
+        VS --> FILT
+    end
+
+    TS --> VS
     DS --> VS
     DOC --> VS
-    VS -->|semantic search, filtered by document_type| PC[(Pinecone<br/>northstar-evidence)]
-    VS --> AF[Applicability filter<br/>region, environment, version, feature flag]
 
-    ING[Ingestion<br/>app/retrieval/ingestion.py] -->|tickets, defects, docs, release notes| PC
+    subgraph STORES["Data stores"]
+        PC[("Pinecone document index<br/>northstar-complaints,<br/>namespace northstar-evidence")]
+        CUST[("data/customers.json")]
+    end
 
-    D --> OUT[Structured response<br/>status, cause, confidence, evidence, questions, trace]
-    F --> OUT
-    OUT --> API
+    CL --> CUST
+    VS <-->|"EmbedQuery on chunk_text"| PC
+
+    subgraph MODELS["Model services"]
+        LLM["OpenAI chat model<br/>OPENAI_MODEL, temperature 0<br/>analysis, planner, diagnosis"]
+        EMB["Pinecone integrated embedding<br/>llama-text-embed-v2, 1024-d, cosine"]
+    end
+
+    ANALYZE --> LLM
+    PLAN --> LLM
+    DIAG --> LLM
+    PC --- EMB
+
+    subgraph INGEST["Ingestion - app/retrieval/ingestion.py"]
+        RAW["data/*.json<br/>tickets, defects, docs,<br/>release notes"]
+        VAL["validate + normalize<br/>skip malformed records"]
+        RAW --> VAL
+    end
+    VAL -->|"documents.upsert"| PC
+
+    subgraph OBS["Logging and trace"]
+        LOG["Python logging<br/>northstar.agent, request_id<br/>per step"]
+        TRACE["Trace in response<br/>steps, source IDs, filtered items,<br/>errors, ms, tokens"]
+    end
+    STATE -.-> LOG
+    STATE -.-> TRACE
+
+    subgraph EVAL["Evaluation"]
+        UNIT["pytest<br/>51 unit tests, fakes, no network"]
+        LIVE["scripts/run_evaluation.py<br/>pytest -m live<br/>data/evaluation_cases.json"]
+        REPORT["evaluation/results.md + .json<br/>pass/fail, recall, latency,<br/>tokens, cost, failure analysis"]
+        LIVE --> REPORT
+    end
+    LIVE -->|"investigate()"| ANALYZE
+
+    DIAG --> RESP["InvestigationResponse<br/>status, analysis, likely and ranked causes,<br/>confidence + reason, evidence, contradictions,<br/>action, escalation, info needed, trace, metrics"]
+    FINISH --> RESP
+    RESP --> SVC
+    SVC --> API
+    API --> UI

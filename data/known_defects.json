@@ -58,5 +58,21 @@
     "published_at": "2026-12-13",
     "source_id": "BUG-ORD-031",
     "severity": "medium"
+  },
+  {
+    "id": "BUG-CHK-198",
+    "title": "Checkout HTTP 500 when discount codes are applied",
+    "chunk_text": "Known defect BUG-CHK-198: On Commerce API 3.8.0 and 3.8.1, checkout could return HTTP 500 when any discount code was applied, in all regions. Workaround was to remove the discount and retry. Fixed in 3.8.2; accounts on 3.8.2 or later are not affected by this defect.",
+    "document_type": "known_defect",
+    "product": "Northstar Checkout",
+    "version": "3.8.x",
+    "region": "global",
+    "environment": "production",
+    "feature_flag": "all",
+    "status": "fixed",
+    "fixed_in": "3.8.2",
+    "published_at": "2026-11-02",
+    "source_id": "BUG-CHK-198",
+    "severity": "high"
   }
 ]

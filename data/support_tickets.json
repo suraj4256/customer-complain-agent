@@ -126,5 +126,15 @@
     "source_id": "TICKET-1008",
     "account_id": "ACCT-006",
     "severity": "high"
+  },
+  {
+    "id": "TICKET-1009",
+    "title": "Imported ticket with missing body",
+    "chunk_text": "",
+    "document_type": "support_ticket",
+    "product": "Northstar Checkout",
+    "status": "open",
+    "published_at": "2026-12-16",
+    "source_id": "TICKET-1009"
   }
 ]

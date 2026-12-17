@@ -142,5 +142,31 @@
       "Return a safe abstention response."
     ],
     "expected_confidence": "none"
+  },
+  {
+    "case_id": "EVAL-010",
+    "name": "Escalation - Documented workaround already failed",
+    "complaint": "We disabled checkout_orchestrator_v2 as the defect workaround but checkout still returns HTTP 500 for discounted carts with physical items.",
+    "account_id": "ACCT-001",
+    "expected_action": "escalate",
+    "expected_cause": "BUG-CHK-219 matches, but its only documented workaround has already been applied without effect, so engineering needs to investigate.",
+    "required_evidence": [
+      "BUG-CHK-219",
+      "ACCT-001"
+    ],
+    "expected_confidence": "medium"
+  },
+  {
+    "case_id": "EVAL-011",
+    "name": "Insufficient evidence - Symptom not covered by any source",
+    "complaint": "Shipping labels have been printing completely blank since this morning.",
+    "account_id": "ACCT-003",
+    "expected_action": "abstain",
+    "expected_cause": "No ticket, defect, document or release note covers shipping label printing.",
+    "required_behavior": [
+      "Return insufficient evidence instead of forcing a match to the orders or dashboard defects.",
+      "List the information needed next."
+    ],
+    "expected_confidence": "none"
   }
 ]

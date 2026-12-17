@@ -1,6 +1,12 @@
 import pytest
 
-from app.retrieval.filters import is_applicable, version_matches
+from app.retrieval import ingestion
+from app.retrieval.filters import (
+    applicability_issue,
+    is_applicable,
+    rank_evidence,
+    version_matches,
+)
 
 
 UK_CUSTOMER = {
@@ -106,3 +112,50 @@ def test_version_comes_from_the_evidence_product():
     payments_doc = evidence(product="Northstar Payments", version="2.9.x",
                             feature_flag="all")
     assert is_applicable(payments_doc, customer)
+
+
+def test_superseded_record_is_rejected():
+    assert not is_applicable(evidence(status="superseded"), UK_CUSTOMER)
+
+
+def test_fixed_defect_does_not_apply_on_the_fixed_version():
+    fixed = evidence(version="3.8.x", status="fixed", fixed_in="3.8.2",
+                     feature_flag="all")
+    assert applicability_issue(fixed, UK_CUSTOMER) == "already fixed in 3.8.2"
+
+
+def test_fixed_defect_still_applies_before_the_fix():
+    fixed = evidence(version="3.8.x", status="fixed", fixed_in="3.8.3",
+                     feature_flag="all")
+    assert is_applicable(fixed, UK_CUSTOMER)
+
+
+def test_rejection_reason_names_the_mismatch():
+    assert applicability_issue(evidence(region="US"), UK_CUSTOMER) == (
+        "region US does not match UK"
+    )
+
+
+def test_newer_evidence_ranks_first():
+    older = {"source_id": "OLD", "published_at": "2026-06-01", "score": 0.9}
+    newer = {"source_id": "NEW", "published_at": "2026-12-01", "score": 0.3}
+    assert [item["source_id"] for item in rank_evidence([older, newer])] == ["NEW", "OLD"]
+
+
+def test_ingestion_skips_malformed_records(monkeypatch):
+    good = {"id": "DOC-1", "title": "Doc", "chunk_text": "Some text",
+            "document_type": "product_documentation", "source_id": "DOC-1",
+            "tags": ["dropped"]}
+    empty_text = {**good, "id": "DOC-2", "source_id": "DOC-2", "chunk_text": ""}
+    missing_fields = {"id": "DOC-3"}
+
+    monkeypatch.setattr(ingestion, "EVIDENCE_FILES", ["one.json"])
+    monkeypatch.setattr(
+        ingestion, "load_json_file",
+        lambda name: [good, empty_text, missing_fields, "not a record"],
+    )
+
+    documents = ingestion.prepare_documents()
+
+    assert [document["_id"] for document in documents] == ["DOC-1"]
+    assert "tags" not in documents[0]

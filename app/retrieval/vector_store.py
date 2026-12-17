@@ -3,7 +3,7 @@ from functools import lru_cache
 from pinecone import EmbedQuery, Pinecone
 
 from app.config import settings
-from app.retrieval.filters import is_applicable
+from app.retrieval.filters import applicability_issue, rank_evidence
 
 
 RETURNED_FIELDS = [
@@ -19,6 +19,7 @@ RETURNED_FIELDS = [
     "status",
     "published_at",
     "severity",
+    "fixed_in",
 ]
 
 
@@ -73,19 +74,26 @@ class PineconeVectorStore:
         customer_context: dict,
         top_k: int = 10,
         document_types: list[str] | None = None,
-    ) -> list[dict]:
+    ) -> tuple[list[dict], list[dict]]:
+        """Returns (applicable evidence, rejected items with the reason)."""
+
         # Similar text isn't enough: the evidence also has to match the
-        # customer's region, environment, version and feature flags.
+        # customer's region, environment, version, flags and be current.
         candidates = self.semantic_search(
             query=query,
             top_k=top_k,
             document_types=document_types,
         )
 
-        return [
-            evidence for evidence in candidates
-            if is_applicable(evidence, customer_context)
-        ]
+        kept, rejected = [], []
+        for evidence in candidates:
+            issue = applicability_issue(evidence, customer_context)
+            if issue:
+                rejected.append({"source_id": evidence.get("source_id"), "reason": issue})
+            else:
+                kept.append(evidence)
+
+        return rank_evidence(kept), rejected
 
 
 @lru_cache(maxsize=1)
@@ -102,10 +110,12 @@ if __name__ == "__main__":
         "feature_flags": ["gift_card_v2"],
     }
 
-    results = get_vector_store().search_applicable_evidence(
+    kept, rejected = get_vector_store().search_applicable_evidence(
         query="Checkout returns HTTP 500 when applying discounts",
         customer_context=customer,
     )
 
-    for result in results:
+    for result in kept:
         print(result["source_id"], round(result["score"], 3), result["title"])
+    for item in rejected:
+        print("filtered:", item["source_id"], "-", item["reason"])
