@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-API_URL = os.getenv("API_URL", "https://customer-complain-agent.onrender.com")
+API_URL = os.getenv("API_URL")
 CUSTOMERS_FILE = Path(__file__).resolve().parents[1] / "data" / "customers.json"
 
 STATUS_LABELS = {
