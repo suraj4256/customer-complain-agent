@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langgraph
+langchain-openai
+pinecone==11.0.0
+pydantic
+pydantic-settings
+python-dotenv
+streamlit
+pytest
+httpx

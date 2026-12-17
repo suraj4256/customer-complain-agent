@@ -1,0 +1,44 @@
+[
+  {
+    "id": "REL-382",
+    "title": "Commerce API 3.8.2 release notes",
+    "chunk_text": "Commerce API 3.8.2 was deployed progressively from 2026-12-08. It introduced the checkout_orchestrator_v2 feature flag for selected tenants and improved discount and gift-card coordination. Rollback guidance: disable checkout_orchestrator_v2 for the affected tenant after collecting correlation IDs and confirming no payment capture is pending. The rollout was not enabled for every account by default.",
+    "document_type": "release_note",
+    "product": "Northstar Checkout",
+    "version": "3.8.2",
+    "region": "global",
+    "environment": "production",
+    "feature_flag": "checkout_orchestrator_v2",
+    "status": "published",
+    "published_at": "2026-12-08",
+    "source_id": "REL-382"
+  },
+  {
+    "id": "REL-TAX-381",
+    "title": "Northstar Tax 3.8.1 release notes",
+    "chunk_text": "Northstar Tax 3.8.1 updated Canadian province-level tax mapping data effective 2026-12-09. Merchants should verify destination postal code and product tax category. This release does not change account exemption certificate validation behavior.",
+    "document_type": "release_note",
+    "product": "Northstar Tax",
+    "version": "3.8.1",
+    "region": "CA",
+    "environment": "production",
+    "feature_flag": "tax_engine_v3",
+    "status": "published",
+    "published_at": "2026-12-09",
+    "source_id": "REL-TAX-381"
+  },
+  {
+    "id": "REL-DASH-520",
+    "title": "Merchant Dashboard 5.2.0 release notes",
+    "chunk_text": "Dashboard 5.2.0 introduced orders_list_v2 with updated date filtering and timezone-aware display. Direct order lookup remains available. If a merchant reports missing orders, verify the selected timezone and date range before escalating as data loss.",
+    "document_type": "release_note",
+    "product": "Northstar Merchant Dashboard",
+    "version": "5.2.0",
+    "region": "global",
+    "environment": "production",
+    "feature_flag": "orders_list_v2",
+    "status": "published",
+    "published_at": "2026-12-05",
+    "source_id": "REL-DASH-520"
+  }
+]

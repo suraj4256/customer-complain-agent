@@ -1,0 +1,118 @@
+[
+  {
+    "account_id": "ACCT-001",
+    "account_name": "Blue Peak Outfitters",
+    "region": "US",
+    "environment": "production",
+    "products": [
+      "Northstar Checkout",
+      "Northstar Payments"
+    ],
+    "api_versions": {
+      "Northstar Checkout": "3.8.2",
+      "Northstar Payments": "2.9.4"
+    },
+    "feature_flags": [
+      "checkout_orchestrator_v2",
+      "payment_retry_v1"
+    ],
+    "tax_exempt": false,
+    "support_tier": "premium",
+    "metadata_updated": "2026-12-15"
+  },
+  {
+    "account_id": "ACCT-002",
+    "account_name": "Maple & Main",
+    "region": "CA",
+    "environment": "production",
+    "products": [
+      "Northstar Tax"
+    ],
+    "api_versions": {
+      "Northstar Tax": "3.8.1"
+    },
+    "feature_flags": [
+      "tax_engine_v3"
+    ],
+    "tax_exempt": false,
+    "tax_certificate_status": "not_applicable",
+    "support_tier": "standard",
+    "metadata_updated": "2026-12-13"
+  },
+  {
+    "account_id": "ACCT-003",
+    "account_name": "Harbor Home Goods",
+    "region": "US",
+    "environment": "production",
+    "products": [
+      "Northstar Merchant Dashboard",
+      "Northstar Orders"
+    ],
+    "api_versions": {
+      "Northstar Merchant Dashboard": "5.2.0",
+      "Northstar Orders": "4.1.0"
+    },
+    "feature_flags": [
+      "orders_list_v2",
+      "fulfillment_status_filters"
+    ],
+    "tax_exempt": false,
+    "support_tier": "premium",
+    "metadata_updated": "2026-12-14"
+  },
+  {
+    "account_id": "ACCT-004",
+    "account_name": "EuroCart Studio",
+    "region": "EU",
+    "environment": "production",
+    "products": [
+      "Northstar Checkout"
+    ],
+    "api_versions": {
+      "Northstar Checkout": "3.8.2"
+    },
+    "feature_flags": [
+      "checkout_orchestrator_v2"
+    ],
+    "tax_exempt": false,
+    "support_tier": "standard",
+    "metadata_updated": "2026-12-15"
+  },
+  {
+    "account_id": "ACCT-005",
+    "account_name": "Summit Wholesale",
+    "region": "US",
+    "environment": "production",
+    "products": [
+      "Northstar Tax"
+    ],
+    "api_versions": {
+      "Northstar Tax": "3.8.2"
+    },
+    "feature_flags": [
+      "tax_engine_v3"
+    ],
+    "tax_exempt": false,
+    "tax_certificate_status": "expired",
+    "support_tier": "premium",
+    "metadata_updated": "2026-12-11"
+  },
+  {
+    "account_id": "ACCT-006",
+    "account_name": "Crown & Clover",
+    "region": "UK",
+    "environment": "production",
+    "products": [
+      "Northstar Checkout"
+    ],
+    "api_versions": {
+      "Northstar Checkout": "3.8.2"
+    },
+    "feature_flags": [
+      "gift_card_v2"
+    ],
+    "tax_exempt": false,
+    "support_tier": "standard",
+    "metadata_updated": "2026-12-16"
+  }
+]

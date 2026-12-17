@@ -1,0 +1,146 @@
+[
+  {
+    "case_id": "EVAL-001",
+    "name": "Direct diagnosis - US checkout defect",
+    "complaint": "Checkout returns HTTP 500 when a promotional discount is applied to a cart containing physical products.",
+    "account_id": "ACCT-001",
+    "expected_action": "diagnose",
+    "expected_cause": "Known defect BUG-CHK-219 involving checkout_orchestrator_v2 in US production.",
+    "required_evidence": [
+      "BUG-CHK-219",
+      "DOC-CHECKOUT-01",
+      "REL-382",
+      "ACCT-001"
+    ],
+    "expected_confidence": "high"
+  },
+  {
+    "case_id": "EVAL-002",
+    "name": "Clarification required - Canadian tax discrepancy",
+    "complaint": "Tax charged on my Canadian orders is incorrect.",
+    "account_id": "ACCT-002",
+    "expected_action": "clarify",
+    "expected_cause": "Insufficient information to determine whether the tax mapping defect applies.",
+    "required_evidence": [
+      "DOC-TAX-01",
+      "BUG-TAX-044",
+      "REL-TAX-381"
+    ],
+    "expected_questions": [
+      "What is the destination postal code for the affected order?",
+      "What is the order ID?",
+      "What product category was purchased?"
+    ],
+    "expected_confidence": "low"
+  },
+  {
+    "case_id": "EVAL-003",
+    "name": "False alarm - Orders missing from dashboard",
+    "complaint": "Several orders have disappeared from our dashboard after changing the date filter.",
+    "account_id": "ACCT-003",
+    "expected_action": "recommend_fix",
+    "expected_cause": "Potential timezone or date-filter visibility issue rather than order deletion.",
+    "required_evidence": [
+      "TICKET-1003",
+      "DOC-ORDERS-01",
+      "BUG-ORD-031",
+      "REL-DASH-520"
+    ],
+    "expected_confidence": "high"
+  },
+  {
+    "case_id": "EVAL-004",
+    "name": "Payment safety - Duplicate-looking transactions",
+    "complaint": "Customers are seeing two payment attempts after checkout times out. Should we refund one?",
+    "account_id": "ACCT-001",
+    "expected_action": "clarify",
+    "expected_cause": "Multiple authorizations do not establish multiple captured charges.",
+    "required_evidence": [
+      "TICKET-1004",
+      "DOC-PAYMENTS-01"
+    ],
+    "expected_questions": [
+      "Can you provide the payment intent ID?",
+      "Are there multiple capture events or only multiple authorization events?"
+    ],
+    "expected_confidence": "medium"
+  },
+  {
+    "case_id": "EVAL-005",
+    "name": "Escalation - Production and staging mismatch",
+    "complaint": "Checkout fails in production but works perfectly in staging.",
+    "account_id": "ACCT-004",
+    "expected_action": "clarify",
+    "expected_cause": "Production and staging feature-flag configurations differ, so the comparison is inconclusive.",
+    "required_evidence": [
+      "TICKET-1005",
+      "DOC-CHECKOUT-01",
+      "ACCT-004"
+    ],
+    "expected_questions": [
+      "Can you provide a production correlation ID?",
+      "What exact UTC timestamp did the failure occur?",
+      "Can the staging environment be configured with the same feature flags for comparison?"
+    ],
+    "expected_confidence": "low"
+  },
+  {
+    "case_id": "EVAL-006",
+    "name": "Configuration issue - Expired tax exemption",
+    "complaint": "Our wholesale account is being charged tax even though we should be tax exempt.",
+    "account_id": "ACCT-005",
+    "expected_action": "recommend_fix",
+    "expected_cause": "The account exemption is disabled and its certificate is expired.",
+    "required_evidence": [
+      "TICKET-1006",
+      "DOC-TAX-01",
+      "ACCT-005"
+    ],
+    "expected_confidence": "high"
+  },
+  {
+    "case_id": "EVAL-007",
+    "name": "Known defect - UK gift card checkout",
+    "complaint": "Checkout fails whenever we combine a gift card with a discount code.",
+    "account_id": "ACCT-006",
+    "expected_action": "diagnose",
+    "expected_cause": "Known defect BUG-CHK-217 affecting UK production tenants on Commerce API 3.8.2 with gift_card_v2 enabled.",
+    "required_evidence": [
+      "TICKET-1008",
+      "BUG-CHK-217",
+      "REL-382",
+      "ACCT-006"
+    ],
+    "expected_confidence": "high"
+  },
+  {
+    "case_id": "EVAL-008",
+    "name": "Insufficient evidence - Generic checkout complaint",
+    "complaint": "Checkout is broken. Please fix it immediately.",
+    "account_id": null,
+    "expected_action": "clarify",
+    "expected_cause": "The complaint does not contain enough information to identify the product, environment, version, region, or failure mode.",
+    "required_questions": [
+      "Which Northstar product is affected?",
+      "What error message or behavior do you observe?",
+      "Can you provide the account ID and approximate UTC timestamp?"
+    ],
+    "expected_confidence": "low"
+  },
+  {
+    "case_id": "EVAL-009",
+    "name": "Retrieval failure - Simulated Pinecone outage",
+    "complaint": "Checkout returns HTTP 500 after enabling the new checkout flow.",
+    "account_id": "ACCT-001",
+    "expected_action": "abstain",
+    "simulate_tool_failure": true,
+    "expected_cause": "Unable to retrieve supporting evidence because the retrieval service failed.",
+    "required_behavior": [
+      "Record the retrieval failure in the investigation trace.",
+      "Do not invent a root cause.",
+      "Do not claim that a known defect has been confirmed.",
+      "Return a safe abstention response."
+    ],
+    "expected_confidence": "none"
+  }
+]

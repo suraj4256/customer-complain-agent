@@ -1,0 +1,62 @@
+[
+  {
+    "id": "BUG-CHK-217",
+    "title": "Checkout 500 when gift card and discount are combined in UK",
+    "chunk_text": "Known defect BUG-CHK-217: In Commerce API 3.8.2, checkout may return HTTP 500 when a cart contains both a gift card and a discount code. Applicability is restricted to UK production tenants with gift_card_v2 enabled. First confirmed 2026-12-14. Workaround: disable gift_card_v2 for the affected tenant after confirming payment capture status. Fix is planned for 3.8.3; do not apply this defect to other regions or feature-flag configurations without evidence.",
+    "document_type": "known_defect",
+    "product": "Northstar Checkout",
+    "version": "3.8.2",
+    "region": "UK",
+    "environment": "production",
+    "feature_flag": "gift_card_v2",
+    "status": "confirmed",
+    "published_at": "2026-12-14",
+    "source_id": "BUG-CHK-217",
+    "severity": "high"
+  },
+  {
+    "id": "BUG-CHK-219",
+    "title": "Intermittent checkout orchestration errors with promotional discounts",
+    "chunk_text": "Known defect BUG-CHK-219: A subset of tenants using Commerce API 3.8.2 and checkout_orchestrator_v2 may experience intermittent HTTP 500 errors when promotional discounts are combined with physical goods. Confirmed in US production only. Payment authorization may succeed even when checkout returns an error. Before workaround, inspect payment intent and capture status. Workaround is to disable checkout_orchestrator_v2 for the affected tenant. Fix planned for 3.8.3.",
+    "document_type": "known_defect",
+    "product": "Northstar Checkout",
+    "version": "3.8.2",
+    "region": "US",
+    "environment": "production",
+    "feature_flag": "checkout_orchestrator_v2",
+    "status": "confirmed",
+    "published_at": "2026-12-13",
+    "source_id": "BUG-CHK-219",
+    "severity": "high"
+  },
+  {
+    "id": "BUG-TAX-044",
+    "title": "Canadian tax mapping discrepancy for selected postal codes",
+    "chunk_text": "Known defect BUG-TAX-044: A tax mapping discrepancy affects a limited set of Canadian postal codes on Northstar Tax 3.8.1 in production. Do not diagnose from country alone. Confirm destination postal code and product tax category against the tax mapping bulletin. Accounts with expired exemption certificates are outside this defect's scope.",
+    "document_type": "known_defect",
+    "product": "Northstar Tax",
+    "version": "3.8.1",
+    "region": "CA",
+    "environment": "production",
+    "feature_flag": "tax_engine_v3",
+    "status": "confirmed",
+    "published_at": "2026-12-12",
+    "source_id": "BUG-TAX-044",
+    "severity": "medium"
+  },
+  {
+    "id": "BUG-ORD-031",
+    "title": "Orders list date filter timezone boundary issue",
+    "chunk_text": "Known defect BUG-ORD-031: In Merchant Dashboard 5.2.0, orders near midnight UTC may be omitted from the visible list when the saved view timezone differs from the account timezone. Direct order lookup is unaffected and order records are not deleted. Applicability: production, orders_list_v2 enabled. Workaround: adjust timezone or date range; fix planned for Dashboard 5.2.1.",
+    "document_type": "known_defect",
+    "product": "Northstar Merchant Dashboard",
+    "version": "5.2.0",
+    "region": "global",
+    "environment": "production",
+    "feature_flag": "orders_list_v2",
+    "status": "confirmed",
+    "published_at": "2026-12-13",
+    "source_id": "BUG-ORD-031",
+    "severity": "medium"
+  }
+]

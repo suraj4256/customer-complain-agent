@@ -1,0 +1,58 @@
+[
+  {
+    "id": "DOC-CHECKOUT-01",
+    "title": "Checkout troubleshooting and correlation IDs",
+    "chunk_text": "For checkout failures, collect the checkout session ID, correlation ID, UTC timestamp, cart composition, payment intent ID, API version, region, environment, and enabled feature flags. An HTTP 500 shown to the customer does not prove that payment authorization failed. Before retrying a payment, inspect payment intent and capture status to avoid duplicate charges. Compare production and staging feature flags before using staging reproduction as evidence.",
+    "document_type": "product_documentation",
+    "product": "Northstar Checkout",
+    "version": "3.8.x",
+    "region": "global",
+    "environment": "all",
+    "feature_flag": "all",
+    "status": "published",
+    "published_at": "2026-11-20",
+    "source_id": "DOC-CHECKOUT-01"
+  },
+  {
+    "id": "DOC-TAX-01",
+    "title": "Tax calculation inputs and exemption rules",
+    "chunk_text": "Northstar Tax calculates tax using ship-to country, province or state, postal code, product tax category, nexus configuration, and account exemption status. A merchant's manual estimate is not sufficient to establish a defect. For tax investigations, request order ID, destination postal code, item categories, exemption certificate status, and tax breakdown. Expired or inactive exemption certificates do not suppress tax.",
+    "document_type": "product_documentation",
+    "product": "Northstar Tax",
+    "version": "3.8.x",
+    "region": "global",
+    "environment": "all",
+    "feature_flag": "tax_engine_v3",
+    "status": "published",
+    "published_at": "2026-10-30",
+    "source_id": "DOC-TAX-01"
+  },
+  {
+    "id": "DOC-ORDERS-01",
+    "title": "Order visibility, status filters, and retention",
+    "chunk_text": "Orders remain accessible by direct order ID while retained, even when excluded from a dashboard list by status, date range, timezone, or saved-view filters. Daily settlement exports include eligible settled transactions and are not a complete list of all order states. To investigate a missing order, check direct lookup, order lifecycle status, selected date range, timezone, saved view, and permissions before concluding data loss.",
+    "document_type": "product_documentation",
+    "product": "Northstar Orders",
+    "version": "4.1.x",
+    "region": "global",
+    "environment": "all",
+    "feature_flag": "all",
+    "status": "published",
+    "published_at": "2026-11-28",
+    "source_id": "DOC-ORDERS-01"
+  },
+  {
+    "id": "DOC-PAYMENTS-01",
+    "title": "Authorization, capture, and idempotency",
+    "chunk_text": "An authorization reserves funds but is not a settled charge. A capture moves an authorized payment into a charge. Multiple authorization attempts do not necessarily mean multiple captures. Use payment intent ID, idempotency key, authorization events, capture events, and processor reference to determine whether a duplicate charge occurred. Never recommend a refund solely from duplicate authorization events.",
+    "document_type": "product_documentation",
+    "product": "Northstar Payments",
+    "version": "2.9.x",
+    "region": "global",
+    "environment": "all",
+    "feature_flag": "payment_retry_v1",
+    "status": "published",
+    "published_at": "2026-11-18",
+    "source_id": "DOC-PAYMENTS-01"
+  }
+]

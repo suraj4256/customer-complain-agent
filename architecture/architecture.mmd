@@ -1,0 +1,33 @@
+flowchart TD
+    UI[Streamlit frontend<br/>frontend/streamlit_app.py] -->|POST /investigate| API[FastAPI<br/>app/main.py]
+    API --> SVC[Diagnosis service<br/>app/services/diagnosis.py]
+    SVC --> GRAPH
+
+    subgraph GRAPH[LangGraph agent - app/agents]
+        P{Planner<br/>rule checks + LLM}
+        T[Execute tool]
+        D[Diagnosis<br/>LLM + citation check]
+        F[Finish without diagnosis<br/>clarify / escalate / abstain]
+
+        P -->|tool action| T
+        T -->|result or error in trace| P
+        P -->|diagnose| D
+        P -->|ask_clarification, escalate, abstain| F
+    end
+
+    T --> CL[Customer lookup<br/>data/customers.json]
+    T --> TS[Ticket search]
+    T --> DS[Defect search]
+    T --> DOC[Docs and release notes search]
+
+    TS --> VS[Vector store<br/>app/retrieval/vector_store.py]
+    DS --> VS
+    DOC --> VS
+    VS -->|semantic search, filtered by document_type| PC[(Pinecone<br/>northstar-evidence)]
+    VS --> AF[Applicability filter<br/>region, environment, version, feature flag]
+
+    ING[Ingestion<br/>app/retrieval/ingestion.py] -->|tickets, defects, docs, release notes| PC
+
+    D --> OUT[Structured response<br/>status, cause, confidence, evidence, questions, trace]
+    F --> OUT
+    OUT --> API
