@@ -27,30 +27,24 @@ SOURCE_TAGS = {
     "unknown": "unknown",
 }
 
-EXAMPLES = {
-    "": ("", None),
-    "UK gift card checkout (diagnosis)": (
-        "Checkout fails whenever we combine a gift card with a discount code.",
-        "ACCT-006",
-    ),
-    "Canadian tax (clarification)": (
-        "Tax charged on my Canadian orders is incorrect.",
-        "ACCT-002",
-    ),
-    "Missing dashboard orders": (
-        "Several orders have disappeared from our dashboard after changing the date filter.",
-        "ACCT-003",
-    ),
-    "Workaround failed (escalation)": (
-        "We disabled checkout_orchestrator_v2 as the defect workaround but checkout "
-        "still returns HTTP 500 for discounted carts.",
-        "ACCT-001",
-    ),
-    "Vague complaint, no account": (
-        "Checkout is broken. Please fix it immediately.",
-        None,
-    ),
-}
+CASES_FILE = Path(__file__).resolve().parents[1] / "data" / "evaluation_cases.json"
+
+
+@st.cache_data
+def load_examples():
+    # The dropdown offers the same cases the evaluation runs.
+    examples = {"": ("", None, False)}
+    try:
+        with CASES_FILE.open(encoding="utf-8") as file:
+            for case in json.load(file):
+                examples[f"{case['case_id']}: {case['name']}"] = (
+                    case["complaint"],
+                    case.get("account_id"),
+                    bool(case.get("simulate_tool_failure")),
+                )
+    except (OSError, ValueError, KeyError):
+        return {"": ("", None, False)}
+    return examples
 
 
 @st.cache_data
@@ -237,8 +231,9 @@ st.caption(
     "product docs, release notes and account metadata."
 )
 
-example = st.selectbox("Load an example (optional)", list(EXAMPLES))
-example_complaint, example_account = EXAMPLES[example]
+examples = load_examples()
+example = st.selectbox("Load an example (optional)", list(examples))
+example_complaint, example_account, example_outage = examples[example]
 
 account_options = ["(none)"] + load_account_ids()
 default_index = (
@@ -259,7 +254,9 @@ with st.form("complaint_form"):
     environment = col4.selectbox("Environment", ["", "production", "staging"])
 
     with st.expander("Testing options"):
-        simulate_outage = st.checkbox("Simulate retrieval outage (all searches fail)")
+        simulate_outage = st.checkbox(
+            "Simulate retrieval outage (all searches fail)", value=example_outage
+        )
 
     submitted = st.form_submit_button("Investigate")
 
